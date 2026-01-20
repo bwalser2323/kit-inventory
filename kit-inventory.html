@@ -1,0 +1,885 @@
+<p> <br> <title>Kit Inventory Tracker</title><br> <br></p><style>
+    :root{
+      --bg:#f7f7fb;
+      --card:#ffffff;
+      --ink:#1f2430;
+      --muted:#6b7280;
+      --line:#e7e8ef;
+      --ok:#16a34a;
+      --low:#f59e0b;
+      --out:#ef4444;
+      --accent:#5b2bd6; /* swap to your brand color */
+      --accent2:#e6d9ff; /* soft accent */
+      --shadow:0 14px 40px rgba(17, 24, 39, .08);
+      --radius:18px;
+      --radius2:14px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background:linear-gradient(180deg, var(--bg), #ffffff);
+      color:var(--ink);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter:saturate(180%) blur(12px);
+      background:rgba(247,247,251,.75);
+      border-bottom:1px solid var(--line);
+    }
+    .wrap{max-width:1180px;margin:0 auto;padding:18px 18px}
+    .topbar{
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width:40px;height:40px;border-radius:14px;
+      background:linear-gradient(135deg, var(--accent), #9b7bff);
+      box-shadow:0 10px 25px rgba(91,43,214,.22);
+    }
+    h1{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      margin:2px 0 0;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+    .btn{
+      border:1px solid var(--line);
+      background:var(--card);
+      color:var(--ink);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:13px;
+      transition:.15s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn:hover{transform:translateY(-1px); box-shadow:0 10px 22px rgba(17,24,39,.06)}
+    .btn.primary{
+      background:var(--accent);
+      border-color:transparent;
+      color:#fff;
+      box-shadow:0 10px 25px rgba(91,43,214,.18);
+    }
+    .btn.ghost{
+      background:transparent;
+    }
+    .tabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .tab{
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:var(--card);
+      font-weight:700;
+      font-size:12px;
+      cursor:pointer;
+      color:var(--muted);
+      transition:.15s ease;
+    }
+    .tab.active{
+      background:var(--accent2);
+      color:var(--ink);
+      border-color:rgba(91,43,214,.25);
+    }
+    main .wrap{padding-top:20px}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap:16px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    .card-h{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .card-h .title{
+      font-weight:900;
+      font-size:14px;
+      letter-spacing:.2px;
+    }
+    .card-h .hint{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:600;
+    }
+    .card-b{padding:14px 16px}
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+    }
+    @media (max-width: 520px){
+      .kpis{grid-template-columns:1fr}
+    }
+    .kpi{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px;
+      background:linear-gradient(180deg, #fff, #fbfbff);
+    }
+    .kpi .label{font-size:12px;color:var(--muted);font-weight:700}
+    .kpi .value{font-size:22px;font-weight:1000;margin-top:4px}
+    .kpi .mini{font-size:12px;color:var(--muted);margin-top:2px;font-weight:700}
+    .search{
+      width:100%;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      outline:none;
+      font-weight:700;
+      background:#fff;
+    }
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:#fff;
+    }
+    thead th{
+      text-align:left;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:900;
+      letter-spacing:.2px;
+      padding:12px 10px;
+      border-bottom:1px solid var(--line);
+      background:#fcfcff;
+      position:sticky;
+      top:0;
+      z-index:2;
+    }
+    tbody td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--line);
+      vertical-align:middle;
+      font-size:13px;
+      font-weight:650;
+    }
+    tbody tr:last-child td{border-bottom:none}
+    .thumb{
+      width:42px;height:42px;border-radius:14px;
+      border:1px solid var(--line);
+      object-fit:cover;
+      background:#f3f4f6;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:900;
+      font-size:12px;
+      border:1px solid var(--line);
+      background:#fff;
+    }
+    .dot{width:8px;height:8px;border-radius:50%}
+    .ok{color:var(--ok)}
+    .low{color:var(--low)}
+    .out{color:var(--out)}
+    .dot.ok{background:var(--ok)}
+    .dot.low{background:var(--low)}
+    .dot.out{background:var(--out)}
+    .row-actions{
+      display:flex; gap:8px; justify-content:flex-end;
+    }
+    .iconbtn{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:12px;
+      padding:8px 10px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:12px;
+    }
+    /* Modal */
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.35);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:50;
+    }
+    .modal{
+      width:min(760px, 100%);
+      background:#fff;
+      border-radius:22px;
+      border:1px solid var(--line);
+      box-shadow:0 30px 90px rgba(0,0,0,.25);
+      overflow:hidden;
+    }
+    .modal-h{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .modal-h .mtitle{font-weight:1000}
+    .close{
+      border:none; background:transparent; cursor:pointer;
+      font-size:20px; font-weight:900; color:var(--muted);
+    }
+    .modal-b{padding:14px 16px}
+    .form{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 720px){
+      .form{grid-template-columns:1fr}
+    }
+    .field label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:900;
+      margin-bottom:6px;
+    }
+    .field input, .field select{
+      width:100%;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      outline:none;
+      font-weight:750;
+      background:#fff;
+    }
+    .field small{display:block;margin-top:6px;color:var(--muted);font-weight:650}
+    .form-footer{
+      display:flex; justify-content:flex-end; gap:10px; margin-top:12px; flex-wrap:wrap;
+    }
+    .note{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:650;
+      line-height:1.35;
+    }
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .hide{display:none !important;}
+  </style>
+<header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <h1>Patient Kit Inventory Tracker</h1>
+            <div class="subtitle">Inventory Master • Kit Matrix • Kit Capacity (AUD / SUD / AUD+SUD, Male/Female)</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="addItemBtn">＋ Add Item</button>
+          <button class="btn" id="exportBtn">Export JSON</button>
+          <label class="btn ghost" style="cursor:pointer;">
+            Import JSON
+            <input type="file" id="importFile" accept="application/json" style="display:none;">
+          </label>
+          <button class="btn" id="resetDemoBtn" title="Loads a demo dataset">Load Demo</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button class="tab active" data-view="inventory">Inventory Master</button>
+        <button class="tab" data-view="matrix">Kit Matrix</button>
+        <button class="tab" data-view="capacity">Kit Capacity</button>
+      </div>
+    </div>
+  </header>
+<p> </p><main><br> <br><p></p><div class="wrap">
+      <!-- INVENTORY VIEW -->
+      <section id="view-inventory">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <div>
+                <div class="title">Inventory Master</div>
+                <div class="hint">Photos + stock + minimums + status</div>
+              </div>
+              <input class="search" id="searchInput" placeholder="Search items (e.g., multivitamin, beaker, pill sorter)...">
+            </div>
+            <div class="card-b" style="padding-top:0;">
+              <div style="max-height:520px; overflow:auto; border-radius:16px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:58px;">Photo</th>
+                      <th>Item</th>
+                      <th style="width:120px;">Category</th>
+                      <th style="width:110px;">In Stock</th>
+                      <th style="width:110px;">Min Stock</th>
+                      <th style="width:120px;">Status</th>
+                      <th style="width:150px; text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inventoryTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <aside class="card">
+            <div class="card-h">
+              <div>
+                <div class="title">Snapshot</div>
+                <div class="hint">Quick health check</div>
+              </div>
+            </div>
+            <div class="card-b">
+              <div class="kpis">
+                <div class="kpi">
+                  <div class="label">Items Tracked</div>
+                  <div class="value" id="kpiItems">0</div>
+                  <div class="mini">unique components</div>
+                </div>
+                <div class="kpi">
+                  <div class="label">Low Stock</div>
+                  <div class="value low" id="kpiLow">0</div>
+                  <div class="mini">needs reorder soon</div>
+                </div>
+                <div class="kpi">
+                  <div class="label">Out of Stock</div>
+                  <div class="value out" id="kpiOut">0</div>
+                  <div class="mini">cannot build affected kits</div>
+                </div>
+              </div>
+              <div style="margin-top:14px;">
+                <div class="note">
+                  <b>Tip:</b> This app calculates kit capacity from the <b>Kit Matrix</b>. If a kit requires
+                  <b>2 bottles</b> of an item, set that cell to <b>2</b>&mdash;capacity updates automatically.
+                </div>
+              </div>
+              <div style="margin-top:14px; padding:12px; border:1px dashed var(--line); border-radius:16px;">
+                <div class="note">
+                  <b>Slack alert-ready:</b> If you later add a Slack Incoming Webhook, you can notify
+                  a channel when status becomes <span class="out">Out</span> or <span class="low">Low</span>.
+                  (UI is built for it.)
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <!-- MATRIX VIEW -->
+      <section id="view-matrix" class="hide">
+        <div class="card">
+          <div class="card-h">
+            <div>
+              <div class="title">Kit Matrix</div>
+              <div class="hint">How many units of each item go into each kit (supports 0, 1, 2, ...)</div>
+            </div>
+          </div>
+          <div class="card-b" style="padding-top:0;">
+            <div style="max-height:620px; overflow:auto; border-radius:16px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th style="width:90px;">AUD-M</th>
+                    <th style="width:90px;">AUD-F</th>
+                    <th style="width:90px;">SUD-M</th>
+                    <th style="width:90px;">SUD-F</th>
+                    <th style="width:105px;">ASUD-M</th>
+                    <th style="width:105px;">ASUD-F</th>
+                  </tr>
+                </thead>
+                <tbody id="matrixTbody"></tbody>
+              </table>
+            </div>
+            <div class="note" style="margin-top:12px;">
+              <b>Example:</b> If Multivitamin (120) requires <b>2</b> bottles in AUD-M, put <b>2</b> under AUD-M.
+              If an item is not used in a kit, use <b>0</b>.
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- CAPACITY VIEW -->
+      <section id="view-capacity" class="hide">
+        <div class="card">
+          <div class="card-h">
+            <div>
+              <div class="title">Kit Capacity</div>
+              <div class="hint">Max kits possible per kit type based on current inventory (limiting item logic)</div>
+            </div>
+          </div>
+          <div class="card-b" style="padding-top:0;">
+            <div style="max-height:620px; overflow:auto; border-radius:16px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:110px;">Kit</th>
+                    <th style="width:140px;">Max Kits</th>
+                    <th>Limiting Item</th>
+                    <th style="width:170px;">Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="capacityTbody"></tbody>
+              </table>
+            </div>
+            <div class="note" style="margin-top:12px;">
+              This uses: <span class="mono">floor(in_stock / required_per_kit)</span> across all required items,
+              then takes the <b>minimum</b>. If a kit has no required items set, capacity will show as “&mdash;”.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+<p> </p></main><p></p>
+<p> <!-- MODAL: Add/Edit Item --><br> <br></p><div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-label="Add or edit item">
+    <div class="modal">
+      <div class="modal-h">
+        <div class="mtitle" id="modalTitle">Add Item</div>
+        <button class="close" id="closeModalBtn" aria-label="Close">×</button>
+      </div>
+      <div class="modal-b">
+        <div class="form">
+          <div class="field">
+            <label>Item Name</label>
+            <input id="fName" placeholder="e.g., O.N.E Multivitamin (120 Pills)">
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select id="fCategory">
+              <option value="Supplement">Supplement</option>
+              <option value="Supply">Supply</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Packaging">Packaging</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>In Stock (units / bottles)</label>
+            <input id="fStock" type="number" min="0" step="1" placeholder="0">
+          </div>
+          <div class="field">
+            <label>Minimum Stock (reorder point)</label>
+            <input id="fMin" type="number" min="0" step="1" placeholder="0">
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Photo URL (optional)</label>
+            <input id="fPhoto" placeholder="https://...jpg or .png">
+            <small>Tip: upload images to your site/Drive and paste a direct link. This app shows a thumbnail.</small>
+          </div>
+        </div>
+        <div class="form-footer">
+          <button class="btn" id="cancelBtn">Cancel</button>
+          <button class="btn primary" id="saveBtn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>    /**********************
+     * Storage + Data Model
+     **********************/
+    const STORAGE_KEY = "kit_inventory_app_v1";
+    const KIT_KEYS = ["AUD-M","AUD-F","SUD-M","SUD-F","ASUD-M","ASUD-F"];
+    // item schema:
+    // {
+    //   id, name, category, stock, min, photo,
+    //   matrix: { "AUD-M":0, ... }
+    // }
+    let state = {
+      items: []
+    };
+    const $ = (sel) =&gt; document.querySelector(sel);
+    const $$ = (sel) =&gt; Array.from(document.querySelectorAll(sel));
+    function uid(){
+      return Math.random().toString(16).slice(2) + Date.now().toString(16);
+    }
+    function load(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        try { state = JSON.parse(raw); }
+        catch(e){ /* ignore */ }
+      }
+      if(!state.items) state.items = [];
+    }
+    function save(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function statusFor(item){
+      const stock = Number(item.stock || 0);
+      const min = Number(item.min || 0);
+      if(stock &lt;= 0) return "Out";
+      if(stock &lt;= min) return "Low";
+      return "OK";
+    }
+    function statusClass(status){
+      if(status === "OK") return "ok";
+      if(status === "Low") return "low";
+      return "out";
+    }
+    /**********************
+     * Rendering
+     **********************/
+    function renderAll(){
+      renderInventory();
+      renderMatrix();
+      renderCapacity();
+      renderKPIs();
+    }
+    function renderInventory(){
+      const tbody = $("#inventoryTbody");
+      const q = ($("#searchInput").value || "").trim().toLowerCase();
+      const rows = state.items
+        .filter(it =&gt; !q || it.name.toLowerCase().includes(q) || (it.category||"").toLowerCase().includes(q))
+        .map(it =&gt; {
+          const st = statusFor(it);
+          const sc = statusClass(st);
+          const photo = it.photo ? `<img class="thumb" src="${escapeHtml(it.photo)}">` :
+            `<div class="thumb" style="display:flex;align-items:center;justify-content:center;color:#9ca3af;font-weight:900;">IMG</div>`;
+          return `
+            
+              ${photo}
+              ${escapeHtml(it.name)}
+              ${escapeHtml(it.category || "&mdash;")}
+              ${Number(it.stock || 0)}
+              ${Number(it.min || 0)}
+              
+                <span class="pill ${sc}">
+                  <span class="dot ${sc}"></span>
+                  ${st}
+                </span>
+              
+              
+                <div class="row-actions">
+                  <button class="iconbtn" data-edit="${it.id}">Edit</button>
+                  <button class="iconbtn" data-del="${it.id}">Delete</button>
+                </div>
+              
+            
+          `;
+        }).join("");
+      tbody.innerHTML = rows || `No items yet. Click “Add Item”.`;
+      // wire row actions
+      $$("[data-edit]").forEach(btn =&gt; btn.addEventListener("click", () =&gt; openModal(btn.dataset.edit)));
+      $$("[data-del]").forEach(btn =&gt; btn.addEventListener("click", () =&gt; deleteItem(btn.dataset.del)));
+    }
+    function renderMatrix(){
+      const tbody = $("#matrixTbody");
+      if(state.items.length === 0){
+        tbody.innerHTML = `Add items first to build your kit matrix.`;
+        return;
+      }
+      tbody.innerHTML = state.items.map(it =&gt; {
+        const cells = KIT_KEYS.map(k =&gt; {
+          const v = Number((it.matrix && it.matrix[k]) || 0);
+          return `
+            
+              <input type="number" min="0" step="1" value="${v}" style="width:78px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);font-weight:900;" data-matrix="${it.id}" data-kit="${k}">
+            `;
+        }).join("");
+        return `
+          
+            ${escapeHtml(it.name)}
+            ${cells}
+          
+        `;
+      }).join("");
+      // wire matrix inputs
+      $$("input[data-matrix]").forEach(inp =&gt; {
+        inp.addEventListener("change", (e) =&gt; {
+          const id = inp.dataset.matrix;
+          const kit = inp.dataset.kit;
+          const val = Math.max(0, Math.floor(Number(inp.value || 0)));
+          const item = state.items.find(x =&gt; x.id === id);
+          if(!item.matrix) item.matrix = {};
+          item.matrix[kit] = val;
+          save();
+          renderCapacity();
+        });
+      });
+    }
+    function computeCapacityForKit(kitKey){
+      // For a given kit: for each item where required &gt; 0, compute floor(stock/required), take min.
+      const reqs = [];
+      for(const it of state.items){
+        const required = Number((it.matrix && it.matrix[kitKey]) || 0);
+        if(required &gt; 0){
+          const stock = Number(it.stock || 0);
+          reqs.push({
+            item: it,
+            required,
+            possible: Math.floor(stock / required)
+          });
+        }
+      }
+      if(reqs.length === 0) return { kit: kitKey, max: null, limiting: null };
+      reqs.sort((a,b) =&gt; a.possible - b.possible);
+      const limiting = reqs[0];
+      return {
+        kit: kitKey,
+        max: limiting.possible,
+        limiting: limiting.item.name,
+        required: limiting.required,
+        stock: Number(limiting.item.stock || 0)
+      };
+    }
+    function renderCapacity(){
+      const tbody = $("#capacityTbody");
+      const rows = KIT_KEYS.map(k =&gt; computeCapacityForKit(k)).map(r =&gt; {
+        if(r.max === null){
+          return `
+            
+              ${r.kit}
+              &mdash;
+              No items set
+              Set kit requirements in Kit Matrix
+            
+          `;
+        }
+        return `
+          
+            ${r.kit}
+            ${r.max}
+            ${escapeHtml(r.limiting)}
+            floor(${r.stock}/${r.required})
+          
+        `;
+      }).join("");
+      tbody.innerHTML = rows;
+    }
+    function renderKPIs(){
+      $("#kpiItems").textContent = state.items.length;
+      let low = 0, out = 0;
+      for(const it of state.items){
+        const st = statusFor(it);
+        if(st === "Low") low++;
+        if(st === "Out") out++;
+      }
+      $("#kpiLow").textContent = low;
+      $("#kpiOut").textContent = out;
+    }
+    /**********************
+     * CRUD
+     **********************/
+    let editingId = null;
+    function openModal(id=null){
+      editingId = id;
+      $("#modalTitle").textContent = id ? "Edit Item" : "Add Item";
+      const it = id ? state.items.find(x =&gt; x.id === id) : null;
+      $("#fName").value = it ? it.name : "";
+      $("#fCategory").value = it ? (it.category || "Supplement") : "Supplement";
+      $("#fStock").value = it ? Number(it.stock || 0) : 0;
+      $("#fMin").value = it ? Number(it.min || 0) : 0;
+      $("#fPhoto").value = it ? (it.photo || "") : "";
+      $("#modalBackdrop").style.display = "flex";
+      setTimeout(()=&gt; $("#fName").focus(), 50);
+    }
+    function closeModal(){
+      $("#modalBackdrop").style.display = "none";
+      editingId = null;
+    }
+    function upsertItem(){
+      const name = ($("#fName").value || "").trim();
+      const category = $("#fCategory").value;
+      const stock = Math.max(0, Math.floor(Number($("#fStock").value || 0)));
+      const min = Math.max(0, Math.floor(Number($("#fMin").value || 0)));
+      const photo = ($("#fPhoto").value || "").trim();
+      if(!name){
+        alert("Please enter an item name.");
+        return;
+      }
+      if(editingId){
+        const it = state.items.find(x =&gt; x.id === editingId);
+        if(!it) return;
+        it.name = name;
+        it.category = category;
+        it.stock = stock;
+        it.min = min;
+        it.photo = photo;
+      } else {
+        const it = {
+          id: uid(),
+          name,
+          category,
+          stock,
+          min,
+          photo,
+          matrix: Object.fromEntries(KIT_KEYS.map(k =&gt; [k, 0]))
+        };
+        state.items.unshift(it);
+      }
+      save();
+      closeModal();
+      renderAll();
+    }
+    function deleteItem(id){
+      const it = state.items.find(x =&gt; x.id === id);
+      if(!it) return;
+      const ok = confirm(`Delete "${it.name}"?`);
+      if(!ok) return;
+      state.items = state.items.filter(x =&gt; x.id !== id);
+      save();
+      renderAll();
+    }
+    /**********************
+     * Import/Export + Demo
+     **********************/
+    function exportJSON(){
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kit_inventory_export.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+    function importJSON(file){
+      const reader = new FileReader();
+      reader.onload = () =&gt; {
+        try{
+          const data = JSON.parse(reader.result);
+          if(!data || !Array.isArray(data.items)) throw new Error("Invalid file");
+          // basic normalization
+          data.items.forEach(it =&gt; {
+            if(!it.id) it.id = uid();
+            if(!it.matrix) it.matrix = {};
+            KIT_KEYS.forEach(k =&gt; { if(typeof it.matrix[k] !== "number") it.matrix[k] = Number(it.matrix[k] || 0); });
+            it.stock = Number(it.stock || 0);
+            it.min = Number(it.min || 0);
+            it.name = String(it.name || "").trim();
+            it.category = String(it.category || "Other");
+            it.photo = String(it.photo || "");
+          });
+          state = data;
+          save();
+          renderAll();
+          alert("Imported successfully.");
+        } catch(e){
+          alert("Import failed. Please make sure you selected a valid export JSON.");
+        }
+      };
+      reader.readAsText(file);
+    }
+    function loadDemo(){
+      state = {
+        items: [
+          {
+            id: uid(),
+            name: "Pill Sorter",
+            category: "Supply",
+            stock: 74,
+            min: 20,
+            photo: "",
+            matrix: {"AUD-M":2,"AUD-F":2,"SUD-M":2,"SUD-F":2,"ASUD-M":2,"ASUD-F":2}
+          },
+          {
+            id: uid(),
+            name: "Glass Beaker",
+            category: "Supply",
+            stock: 19,
+            min: 10,
+            photo: "",
+            matrix: {"AUD-M":1,"AUD-F":1,"SUD-M":0,"SUD-F":0,"ASUD-M":1,"ASUD-F":1}
+          },
+          {
+            id: uid(),
+            name: "O.N.E Multivitamin (120 Pills)",
+            category: "Supplement",
+            stock: 0,
+            min: 15,
+            photo: "",
+            matrix: {"AUD-M":2,"AUD-F":2,"SUD-M":2,"SUD-F":2,"ASUD-M":2,"ASUD-F":2}
+          },
+          {
+            id: uid(),
+            name: "O.N.E Multivitamin (30 Pills)",
+            category: "Supplement",
+            stock: 0,
+            min: 10,
+            photo: "",
+            matrix: {"AUD-M":1,"AUD-F":1,"SUD-M":1,"SUD-F":1,"ASUD-M":1,"ASUD-F":1}
+          },
+          {
+            id: uid(),
+            name: "L-Tyrosine (100 tablets)",
+            category: "Supplement",
+            stock: 26,
+            min: 12,
+            photo: "",
+            matrix: {"AUD-M":0,"AUD-F":0,"SUD-M":1,"SUD-F":1,"ASUD-M":1,"ASUD-F":1}
+          }
+        ]
+      };
+      save();
+      renderAll();
+    }
+    /**********************
+     * Tabs / View switching
+     **********************/
+    function setView(view){
+      $("#view-inventory").classList.toggle("hide", view !== "inventory");
+      $("#view-matrix").classList.toggle("hide", view !== "matrix");
+      $("#view-capacity").classList.toggle("hide", view !== "capacity");
+      $$(".tab").forEach(t =&gt; t.classList.toggle("active", t.dataset.view === view));
+    }
+    /**********************
+     * Utilities
+     **********************/
+    function escapeHtml(str){
+      return String(str || "").replace(/[&&lt;&gt;"']/g, (m) =&gt; ({
+        "&":"&",
+        "&lt;":"&lt;",
+        "&gt;":"&gt;",
+        '"':""",
+        "'":"'"
+      }[m]));
+    }
+    /**********************
+     * Init
+     **********************/
+    function init(){
+      load();
+      renderAll();
+      // tabs
+      $$(".tab").forEach(t =&gt; t.addEventListener("click", () =&gt; setView(t.dataset.view)));
+      // inventory search
+      $("#searchInput").addEventListener("input", renderInventory);
+      // modal
+      $("#addItemBtn").addEventListener("click", () =&gt; openModal(null));
+      $("#closeModalBtn").addEventListener("click", closeModal);
+      $("#cancelBtn").addEventListener("click", closeModal);
+      $("#saveBtn").addEventListener("click", upsertItem);
+      $("#modalBackdrop").addEventListener("click", (e) =&gt; {
+        if(e.target === $("#modalBackdrop")) closeModal();
+      });
+      // export/import
+      $("#exportBtn").addEventListener("click", exportJSON);
+      $("#importFile").addEventListener("change", (e) =&gt; {
+        if(e.target.files && e.target.files[0]) importJSON(e.target.files[0]);
+        e.target.value = "";
+      });
+      // demo
+      $("#resetDemoBtn").addEventListener("click", loadDemo);
+    }
+    init();
+  </script>
